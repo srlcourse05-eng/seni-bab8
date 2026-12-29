@@ -1,0 +1,259 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Menggambar Objek Tumbuhan</title><style>
+:root{--krem:#fff8ea;--h:#2f7d4f;--sage:#dcebd5;--k:#8a5a34;--kn:#ffc93c;--t:#24304f;--g:#eadfc6}
+*{box-sizing:border-box}body{margin:0;font-family:Nunito,"Trebuchet MS",Verdana,sans-serif;background:var(--krem);color:var(--t);line-height:1.65}
+header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff;padding:8px 14px;border-bottom:3px solid var(--sage)}header img{width:58px;border-radius:12px}header b{flex:1}
+main{max-width:980px;margin:auto;padding:16px}.k{background:#fff;border-radius:22px;box-shadow:0 8px 24px #46371419;padding:20px;margin-bottom:16px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}h1,h2,h3{line-height:1.3;color:var(--h)}
+button,input,select{font:inherit;min-height:44px}button{border:0;border-radius:999px;padding:8px 18px;background:var(--h);color:#fff;font-weight:700;cursor:pointer;margin:3px}button:disabled{opacity:.45}
+.p{display:block;width:100%;text-align:left;background:#fff;color:var(--t);border:2px solid var(--g);border-radius:14px}.ok{background:#d9f2dd}.no{background:#fbe0de}
+input,select{border:2px solid var(--g);border-radius:12px;padding:6px 10px;max-width:100%}svg{width:100%;max-width:360px;display:block;margin:auto}canvas{width:100%;background:#fff;border:3px solid var(--k);border-radius:14px;touch-action:none}progress{width:100%;accent-color:var(--h)}figure{margin:0;background:#fffdf7;border:1px solid var(--g);border-radius:16px;padding:10px;text-align:center}.seni{height:auto;max-width:360px}.k>.seni{max-width:540px}footer{text-align:center;padding:16px;color:var(--k)}
+</style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg><header id="hd"></header><main id="m"></main><footer>Di buat oleh: AHMAD SHOLEH, S.Pd.</footer><script>
+const $=s=>document.querySelector(s),acak=a=>[...a].sort(()=>Math.random()-.5);
+let nama=sessionStorage.nama||'',nilai=JSON.parse(sessionStorage.nilai||'{}');
+/* Ilustrasi (gaya cat air + pena, sama dengan buku sebelumnya) */
+const L=(()=>{
+const WARNA = {merah:["#ff8a80","#d93636"],oranye:["#ffc069","#ef7412"],kuning:["#fff08a","#f5b700"],hijau:["#93e29b","#238b4b"],
+  toska:["#8be5df","#0f8f8c"],biru:["#8fbcff","#2457c5"],ungu:["#c9a6ff","#6c3fc0"],pink:["#ffb3d1","#e0447f"],
+  cokelat:["#c99a6b","#7b4a24"],abu:["#eef1f7","#9aa6bd"],kulit:["#ffdcb8","#e9a875"],gelap:["#59627d","#1f2740"]};
+document.getElementById("defs").innerHTML =
+  Object.entries(WARNA).map(([n,[a,b]]) =>
+    `<linearGradient id="g-${n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>
+     <radialGradient id="r-${n}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>`).join("")
+  + `<filter id="bayang" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="3" dy="6" stdDeviation="4" flood-color="#4a3510" flood-opacity=".25"/></filter>` + `<filter id="sket" filterUnits="userSpaceOnUse" x="-150" y="-150" width="800" height="600" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="3" seed="2"/><feDisplacementMap in="SourceGraphic" scale="3.5" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="sket2" filterUnits="userSpaceOnUse" x="-150" y="-150" width="800" height="600" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".08" numOctaves="3" seed="9"/><feDisplacementMap in="SourceGraphic" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="air" filterUnits="userSpaceOnUse" x="-150" y="-150" width="800" height="600" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="8" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="krayon" filterUnits="userSpaceOnUse" x="-150" y="-150" width="800" height="600" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -4 2.9" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/><feDisplacementMap in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="serat" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="3"/><feColorMatrix type="matrix" values="0 0 0 0 .55  0 0 0 0 .45  0 0 0 0 .3  0 0 0 .9 0"/></filter>`;
+
+const g = n => `url(#g-${n})`, r = n => `url(#r-${n})`;
+const svg = (vb, isi, label) => `<svg class="seni" viewBox="0 0 ${vb}" role="img" aria-label="${label}">${isi}</svg>`;
+const bulat = (x,y,rad,w) => `<circle cx="${x}" cy="${y}" r="${rad}" fill="${r(w)}"/>`;
+const elips = (x,y,rx,ry,w,rot=0) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${r(w)}" transform="rotate(${rot} ${x} ${y})"/>`;
+const kotak = (x,y,w,h,c,rx=8) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${g(c)}"/>`;
+const jalur = (d,c) => `<path d="${d}" fill="${g(c)}"/>`;
+const goresan = (d,c,t=5,extra="") => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${t}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+/* ---------- Alat lukis: sapuan cat air, garis sketsa, tekstur kertas ---------- */
+const acak = benih => () => (benih = (benih * 16807) % 2147483647) / 2147483647;
+const angka = v => Math.round(v*10)/10;
+const TINTA = "#35283a";
+/* sapuan cat air: warna tembus, tepi sedikit lebih pekat */
+const cat = (d,w,op=.8) => `<g><path d="${d}" fill="${w}" fill-opacity="${op}" stroke="${w}" stroke-opacity=".75" stroke-width="1.6"/></g>`;
+/* garis pena/pensil, ditarik dua kali seperti sketsa tangan */
+const tinta = (d,t=1.6,w=TINTA) => `<g fill="none" stroke="${w}" stroke-linecap="round" stroke-linejoin="round"><path d="${d}" stroke-width="${t}" opacity=".8"/><path d="${d}" stroke-width="${t*.5}" opacity=".35" transform="translate(1 .8)"/></g>`;
+const lukis = (d,w,op,t=1.5) => cat(d,w,op)+tinta(d,t);
+const oval = (x,y,rx,ry=rx) => `M${x-rx} ${y} a${rx} ${ry} 0 1 0 ${rx*2} 0 a${rx} ${ry} 0 1 0 ${-rx*2} 0Z`;
+/* banyak sentuhan kuas kecil (daun, rumput, tekstur) di dalam elips */
+function totol(x,y,rx,ry,warna,n,benih,p=6){
+  const a=acak(benih); let s="";
+  for(let i=0;i<n;i++){
+    const s1=a()*6.283, j=Math.sqrt(a()), px=angka(x+Math.cos(s1)*j*rx), py=angka(y+Math.sin(s1)*j*ry);
+    s+=`<ellipse cx="${px}" cy="${py}" rx="${angka(p*(.6+a()*.6))}" ry="${angka(p*(.25+a()*.25))}" fill="${warna[Math.floor(a()*warna.length)]}" opacity="${angka(.55+a()*.4)}" transform="rotate(${Math.round(a()*180)} ${px} ${py})"/>`;
+  }
+  return `<g>${s}</g>`;
+}
+function rumput(x,y,w,h,n,benih,warna=["#2f7a3e","#5ca34a","#8fbd4c","#1f5c38"]){
+  const a=acak(benih); let s="";
+  for(let i=0;i<n;i++){const px=angka(x+a()*w),py=angka(y+a()*h),t=angka(5+a()*11);
+    s+=`<path d="M${px} ${py} q${angka(a()*5-2)} ${angka(-t*.6)} ${angka(a()*9-4.5)} ${-t}" stroke="${warna[Math.floor(a()*warna.length)]}" stroke-width="${angka(1+a())}" fill="none" stroke-linecap="round"/>`;}
+  return s;
+}
+/* sapuan langit / latar: goresan kuas lebar */
+function sapu(y0,y1,w,warna,n,benih,miring=0){
+  const a=acak(benih); let s="";
+  for(let i=0;i<n;i++){const px=angka(a()*w),py=angka(y0+a()*(y1-y0)),l=angka(25+a()*55);
+    s+=`<path d="M${px} ${py} q${angka(l/2)} ${angka(a()*10-5+miring/2)} ${l} ${miring}" stroke="${warna[Math.floor(a()*warna.length)]}" stroke-width="${angka(4+a()*8)}" opacity="${angka(.18+a()*.25)}" fill="none" stroke-linecap="round"/>`;}
+  return `<g>${s}</g>`;
+}
+let nomorKlip=0;
+/* lembar kertas gambar berserat, ditempel selotip */
+function kertas(w,h,isi,label,latar="#fdf8ec"){
+  const id="klip"+(++nomorKlip), kiri=9, atas=9, lw=w-20, th=h-24;
+  const selotip=(x,y,rot)=>`<rect x="${x-24}" y="${y-8}" width="48" height="16" fill="#e9d7a2" opacity=".82" transform="rotate(${rot} ${x} ${y})"/>`;
+  return svg(`${w} ${h}`,`<g><rect x="${kiri-4}" y="${atas-4}" width="${lw+8}" height="${th+8}" rx="2" fill="#fffdf7"/></g>
+    <clipPath id="${id}"><rect x="${kiri}" y="${atas}" width="${lw}" height="${th}"/></clipPath>
+    <g clip-path="url(#${id})"><rect width="${w}" height="${h}" fill="${latar}"/>${isi}</g>
+    
+    ${selotip(22,13,-35)}${selotip(w-24,13,35)}`,label);
+}
+
+/* Anak SD berseragam. (x,y) = tengah kepala */
+function anak(x,y,s=1,baju="abu"){
+  const W={abu:"#c9d3e6",biru:"#4a7fd1",merah:"#d9534f"}[baju]||"#4a7fd1";
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+  <path d="M-48 115 Q-50 45 0 40 Q50 45 48 115 Z" fill="#fff"/>${lukis("M-48 115 Q-50 45 0 40 Q50 45 48 115 Z",W,.85,2)}
+  ${lukis("M-14 42 L0 66 L14 42 Z","#c93434",.95)}
+  <path d="${oval(0,0,36)}M-10 26h20v18h-20Z" fill="#f6c9a0"/>${cat("M-30 8 Q-20 40 8 34 Q-22 26 -30 8Z","#d98a62",.55)}${tinta(oval(0,0,36),1.8)}
+  ${lukis("M-38 6 Q-46 -46 2 -45 Q46 -44 39 8 Q30 -18 12 -22 Q-6 -8 -38 6 Z","#33243a",.95)}
+  ${totol(0,-30,28,9,["#5a4255","#1d1424"],14,71,7)}
+  <ellipse cx="-13" cy="3" rx="3.6" ry="4.6" fill="#241a2c"/><ellipse cx="13" cy="3" rx="3.6" ry="4.6" fill="#241a2c"/>
+  <circle cx="-12" cy="1" r="1.3" fill="#fff"/><circle cx="14" cy="1" r="1.3" fill="#fff"/>
+  ${cat(oval(-21,13,7,4),"#ef7d72",.5)}${cat(oval(21,13,7,4),"#ef7d72",.5)}${tinta("M-10 17 Q0 26 10 17",2.2,"#8e3527")}</g>`;
+}
+function bunga(x,y,s,c,n=6){
+  const [muda,tua]=WARNA[c]; let p="";
+  for(let i=0;i<n;i++){const d="M0 -7 C-17 -17 -13 -40 0 -41 C13 -40 17 -17 0 -7Z";
+    p+=`<g transform="rotate(${i*360/n+(i%2)*5})"><path d="${d}" fill="${muda}"/>${cat("M0 -8 C-12 -15 -9 -30 0 -33 C9 -30 12 -15 0 -8Z",tua,.65)}${tinta(d,1.3)}${tinta("M0 -10 Q2 -22 0 -32 M-3 -14 L-7 -27 M3 -14 L7 -27",.8,tua)}</g>`;}
+  return `<g transform="translate(${x} ${y}) scale(${s})">${p}${cat(oval(0,0,11),"#f5b700",1)}${totol(0,0,8,8,["#8a4b12","#c9760f","#ffe27a"],18,29,3)}${tinta(oval(0,0,11),1.4)}</g>`;
+}
+function pohon(x,y,s){
+  const batang="M-9 72 C-5 45 -7 25 -13 8 L-4 14 L0 -12 L5 12 L16 2 C8 22 7 48 12 72 Q2 67 -9 72Z";
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+   ${cat(oval(4,72,42,7),"#41633a",.45)}${lukis(batang,"#8a5a32",.95)}${tinta("M-3 66 Q0 48 -3 30 M5 62 Q2 45 6 28",1,"#4d2d16")}
+   ${cat("M-62 0 C-74 -32 -44 -46 -32 -48 C-28 -80 24 -82 34 -52 C62 -56 76 -20 58 -4 C62 22 24 28 8 14 C-18 32 -58 26 -62 0Z","#5c9d4a",.7)}
+   ${totol(8,-12,50,30,["#24603a","#2f7a3e","#1f5238"],60,11,8)}${totol(-4,-32,48,30,["#5ca34a","#3f8b42","#77b04c"],80,23,7)}${totol(-16,-48,32,18,["#b9d65a","#8fbd4c","#d8e579"],36,37,6)}
+   ${tinta("M-62 0 q-8 -20 12 -30 M-32 -48 q8 -30 38 -24 M34 -52 q30 -4 30 26 M58 -4 q0 24 -30 22",1.1,"#1f4a2c")}</g>`;
+}
+function rumah(x,y,s,c="oranye"){
+  const [muda,tua]=WARNA[c];
+  let genteng=""; for(let j=0;j<4;j++)for(let i=-j;i<=j;i++) genteng+=`M${i*11-6} ${-30+j*9} q6 7 12 0 `;
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+   ${cat(oval(6,63,56,7),"#4a3a2a",.35)}<path d="M-40 0H40V62H-40Z" fill="${muda}"/>${cat("M-40 0H40V62H-40Z",tua,.5)}${cat("M22 2H40V62H22Z","#6b3413",.3)}${tinta("M-40 0H40V62H-40Z",1.8)}
+   <path d="M-52 4 L0 -42 L52 4 Z" fill="#e2735a"/>${cat("M-52 4 L0 -42 L52 4 Z","#b3362c",.75)}${tinta(genteng,.9,"#6d1f1c")}${tinta("M-52 4 L0 -42 L52 4 Z",1.8)}
+   ${lukis("M-12 62V30 Q0 20 12 30V62Z","#7b4a24",.95)}<circle cx="6" cy="46" r="2" fill="#f5c400"/>
+   ${[-32,16].map(px=>lukis(`M${px} 14h16v17h-16Z`,"#7fb6ee",.9,1.3)+tinta(`M${px+8} 14v17 M${px} 22h16`,1)).join("")}
+   ${tinta("M-38 44 h14 M24 50 h12 M-34 54 h10",.8,"#7a4218")}</g>`;
+}
+const kuas = (x,y,rot,c) => `<g transform="translate(${x} ${y}) rotate(${rot})">${lukis("M-3 -52 Q0 -56 3 -52 L5 12 L-5 12Z","#a3622c",.95)}${lukis("M-6 12h12v12h-12Z","#b9c2d0",1)}${lukis("M-6 24 Q-9 40 1 50 Q9 40 6 24Z",WARNA[c][1],.95)}${tinta("M-2 27 L0 42 M2 27 L3 38",.8)}</g>`;
+const catair = (x,y,c) => `${lukis(`M${x-17} ${y} l2 30 q15 8 30 0 l2 -30Z`,"#c9dbe8",.6)}${lukis(oval(x,y,17,6),WARNA[c][1],.95)}${cat(`M${x-13} ${y+12} l2 16 q11 5 22 0 l2 -16Z`,WARNA[c][1],.75)}`;
+
+const gunung = (d,w) => cat(d,w,.6)+tinta(d,1,"#46566e");
+const burung = (x,y,s=1) => tinta(`M${x} ${y} q${8*s} ${-9*s} ${15*s} 0 q${8*s} ${-9*s} ${15*s} -2`,2);
+const matahari = (x,y,rad,sinar=true) => `${cat(oval(x,y,rad*1.7),"#ffd85c",.3)}${lukis(oval(x,y,rad),"#f7b01f",.95)}${totol(x,y,rad*.7,rad*.7,["#ffe680","#f08a12","#ffd23c"],25,5,rad*.28)}${sinar?Array.from({length:12},(_,i)=>{const s=i*Math.PI/6,c=Math.cos(s),n=Math.sin(s),k=i%2?1.65:2;return tinta(`M${angka(x+c*rad*1.25)} ${angka(y+n*rad*1.25)} L${angka(x+c*rad*k)} ${angka(y+n*rad*k)}`,2.4,"#e8860c")}).join(""):""}`;
+const garisTengah = `<line x1="160" y1="14" x2="160" y2="228" stroke="#b02a2a" stroke-width="1.6" stroke-dasharray="7 6" opacity=".8"/>`;
+
+
+const hj=['#24603a','#2f7a3e','#5ca34a','#b9d65a'];
+const lembar=(d,x,y,rot,s=1)=>`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">${lukis(d,'#5c9d4a',.8)}${tinta('M0 0Q4 -30 0 -62M0 -20L-12 -34M2 -32L14 -46',1,'#1f4a2c')}</g>`;
+const D='M0 0C-34 -12 -30 -52 0 -68C30 -52 34 -12 0 0Z';
+const vas=lukis('M62 188H158L144 236H76Z','#c8713f',.9,2)+lukis('M56 176H164V192H56Z','#e2905a',.95,2);
+const tangkai=lukis('M106 184Q100 135 108 80L116 80Q110 135 116 184Z','#3f8b42',.95)+lembar(D,108,160,-70)+lembar(D,112,135,65);
+const lb=(isi,label)=>kertas(220,260,sapu(10,200,190,['#cfe6b8','#ffe9ae','#bfe0ea'],22,7)+cat(oval(110,238,80,9),'#8a6a42',.35)+isi,label);
+const mawar=()=>[40,31,22,13].map((r,i)=>lukis(oval(111+i*2,72-i,r,r*.9),i%2?'#e8566b':'#b92643',.9)+tinta(`M${111-r*.6} 72q${r*.6} ${r*.8} ${r*1.2} 0`,1,'#6d1028')).join('');
+const objek={'Bunga matahari':()=>lb(tangkai+vas+bunga(112,74,1.35,'kuning',14),'Bunga matahari'),
+'Bunga mawar':()=>lb(tangkai+vas+mawar(),'Bunga mawar'),
+'Bunga sepatu':()=>lb(tangkai+vas+bunga(112,76,1.3,'pink',5)+tinta('M112 76L150 34',3,'#c93434')+totol(150,34,9,9,['#ffc93c','#f08a12'],14,9,3),'Bunga sepatu'),
+'Kaktus':()=>lb(lukis('M88 180V60Q110 28 134 60V180Z','#4e9a55',.85,2)+lukis('M88 140H64Q48 138 48 115V92Q60 80 70 92V116H88Z','#5ca34a',.85,2)+lukis('M134 122H152V82Q164 70 174 82V118Q172 142 134 142Z','#3f8b42',.85,2)+tinta('M100 55V172M122 55V172',1,'#1f4a2c')+totol(111,115,20,55,['#fff8d0','#8a5a32'],40,13,3)+vas,'Kaktus'),
+'Pohon mangga':()=>lb(rumput(20,232,180,14,60,5)+pohon(110,150,1.3)+[[82,130],[130,108],[145,150],[100,165]].map(([x,y])=>lukis(oval(x,y,8,11),'#f7a01f',.95)).join(''),'Pohon mangga'),
+'Hias berdaun lebar':()=>lb([-52,52,-24,24,0].map((a,i)=>lembar(D,110,184,a,1.7+(i==4?.6:0))).join('')+vas,'Tanaman hias berdaun lebar')};
+const bentuk={Oval:'M100 15C165 55 165 135 100 180C35 135 35 55 100 15Z',Bulat:'M100 25C215 25 205 185 100 180C-5 185-15 25 100 25Z',Memanjang:'M100 8Q140 95 100 185Q60 95 100 8Z',Menjari:'M100 180C85 160 50 170 22 150Q55 135 68 122Q35 108 15 72Q55 72 80 95Q72 48 100 12Q128 48 120 95Q145 72 185 72Q165 108 132 122Q145 135 178 150C150 170 115 160 100 180Z'};
+const daun=(n='Oval')=>kertas(220,240,`<g transform="translate(10 8)">${cat(oval(104,190,55,7),'#6b5a3a',.3)}${lukis(bentuk[n],'#5c9d4a',.75,2.2)}${totol(100,100,n=='Memanjang'?12:30,48,hj,45,n.length*7,7)}${tinta(n=='Memanjang'?'M100 200V25M100 130L86 112M100 130L114 112M100 90L89 72M100 90L111 72':n=='Menjari'?'M100 200V25M100 160L38 147M100 160L162 147M100 145L30 82M100 145L170 82':'M100 200V35M100 140L72 116M100 140L128 116M100 104L78 80M100 104L122 80',1.8,'#173f25')}</g>`,'Daun '+n);
+const arsir=t=>{const id='ar'+(++nomorKlip);let g='';for(let i=0;i<22;i++){const x=i*10-10;if(t=='Pointilis'){if(i>8)for(let j=0;j<16;j++)g+=`<circle cx="${x+(j%2)*4}" cy="${j*12+8}" r="${i/13}" fill="#35283a"/>`}else if(t=='Melengkung')g+=tinta(`M0 ${x}Q100 ${x+55} 200 ${x}`,1.3);else g+=tinta(`M${x} 0L${x-60} 200`,1.2)+(t=='Silang'?tinta(`M${x-60} 0L${x} 200`,1.2):'')}
+return kertas(220,240,`<g transform="translate(10 8)">${cat(bentuk.Oval,'#c7dfa8',.5)}<clipPath id="${id}"><path d="${bentuk.Oval}"/></clipPath><g clip-path="url(#${id})">${g}</g>${tinta(bentuk.Oval,2.4)}${tinta('M100 200V35',2)}</g>`,'Arsiran '+t)};
+const prop=s=>lb(tangkai+vas+bunga(112,s>1.5?90:74,s,'kuning',12),'Proporsi bunga matahari');
+const huruf=(t,x,y)=>`<text x="${x}" y="${y}" font-size="22" font-weight="bold" fill="#c93434">${t}</text>`;
+const detektif=()=>lb(tangkai+vas+bunga(112,74,1.1,'kuning',12)+huruf('A',168,60)+huruf('B',175,135)+huruf('C',124,172),'Bagian tumbuhan');
+const ART={/* 1. Halaman login: anak melukis di meja seni */
+  login: () => svg("460 380",
+    `<ellipse cx="232" cy="352" rx="210" ry="20" fill="#e9d6a8" opacity=".6"/>
+     <circle cx="240" cy="170" r="165" fill="#ffe9ae" opacity=".55"/>
+     ${anak(165,135,1.25,"biru")}
+     <g>${jalur("M35 268 L425 268 L445 298 L15 298 Z","cokelat")}${kotak(30,298,24,54,"cokelat",4)}${kotak(406,298,24,54,"cokelat",4)}</g>
+     <g transform="rotate(5 325 180)"><rect x="255" y="110" width="140" height="145" rx="8" fill="#fff" stroke="#d9a566" stroke-width="8"/></g>
+     ${bunga(318,168,.75,"pink")}${bulat(370,140,15,"kuning")}${goresan("M268 228 q20 -18 40 0 t40 0 t36 0","#238b4b",7)}
+     ${goresan("M205 215 Q235 235 262 190","#e9a875",18)}${kuas(268,180,222,"oranye")}
+     ${catair(72,248,"merah")}${catair(112,254,"kuning")}${catair(152,248,"hijau")}
+     <g>${elips(230,279,48,14,"abu")}</g>${bulat(207,277,7,"merah")}${bulat(227,272,7,"biru")}${bulat(248,277,7,"kuning")}
+     ${bunga(62,75,.6,"oranye",8)}${bulat(420,62,20,"ungu")}${jalur("M52 175 l16 -30 l16 30 Z","toska")}`,
+    "Anak sekolah dasar melukis bunga di meja seni")};
+return{login:ART.login,objek,daun,arsir,prop,detektif,bentuk}})();
+const {objek,daun,arsir,bentuk}=L;
+const svg=(isi,vb='0 0 200 200')=>`<svg viewBox="${vb}"><defs><linearGradient id="d" x2="1" y2="1"><stop stop-color="#b5e08a"/><stop offset="1" stop-color="#246b3f"/></linearGradient><filter id="s"><feDropShadow dy="4" stdDeviation="3" flood-opacity=".3"/></filter></defs>${isi}</svg>`;
+const bunga=(c='#ffc93c',n=12,h='#6b3f1f',r=38)=>`<g>${[...Array(n)].map((_,i)=>`<ellipse cx="100" cy="${70-r}" rx="${180/n}" ry="${r}" fill="${c}" stroke="#a5601a" transform="rotate(${i*360/n} 100 70)"/>`).join('')}<circle cx="100" cy="70" r="20" fill="${h}"/></g>`;
+const pot='<path d="M65 170H135L123 215H77Z" fill="#b8693c"/>';
+const batang='<path d="M100 75V172" stroke="#3f8a4a" stroke-width="8"/><path d="M100 140Q55 140 40 105Q90 100 100 140M100 120Q145 120 162 85Q110 80 100 120" fill="url(#d)"/>';
+/* Materi */
+const topik=[
+{j:'Proporsi, Bentuk, dan Tekstur Tumbuhan',tanya:'Daun pisang dan daun singkong sama-sama hijau. Mengapa kita tetap mudah membedakannya saat digambar?',op:['Warnanya saja','Bentuk dan ukurannya berbeda','Potnya berbeda'],balas:'Coba cermati bentuk tepi, ukuran, dan urat daunnya. Di topik ini kamu akan membuktikannya.',tujuan:['menyebutkan minimal 4 bentuk daun','membandingkan ukuran daun, bunga, dan batang','membedakan tekstur nyata dan tekstur semu'],
+materi:[['Objek dan proporsi','Objek tumbuhan adalah tumbuhan yang diamati lalu digambar. Proporsi adalah perbandingan ukuran antarbagian. Pakai pensil sebagai pengukur: hitung tinggi bunga, lalu lihat berapa kali tinggi itu muat pada batang.'],['Bentuk daun','Daun dapat bulat (teratai), oval (mangga muda), memanjang (padi), atau menjari (pepaya). Bagiannya: tangkai, helaian, tulang tengah, urat cabang, tepi, dan ujung.'],['Bunga dan batang','Kelopak bunga bisa tunggal, bertumpuk (mawar), atau melingkar (matahari). Batang berkayu keras dan bergaris kasar (mangga). Batang basah lunak dan berair (bayam).'],['Tekstur','Tekstur adalah sifat permukaan. Tekstur nyata terasa saat diraba. Tekstur semu hanya tampak pada gambar. Urat daun dibuat dengan garis tipis bercabang, kulit kayu dengan garis pendek tidak rata, dan kelopak dengan garis halus mengikuti lengkungnya.'],['Karakter tumbuhan','Kaktus tebal dan berduri, pisang berdaun lebar, padi ramping. Ciri khas inilah yang membuat gambarmu dikenali.']],gambar:()=>Object.keys(bentuk).map(n=>`<figure>${daun(n)}<figcaption>${n}</figcaption></figure>`).join(''),
+latih:'Ambil satu daun. Sebutkan bentuk, tepi, ujung, dan teksturnya kepada teman atau keluarga.',rangkum:'Amati bentuk, bandingkan ukuran, lalu kenali tekstur sebelum menggambar.'},
+{j:'Sketsa dan Arsiran Gelap Terang',tanya:'Dua gambar daun bentuknya sama, tetapi satu tampak menonjol. Apa sebabnya?',op:['Ada gelap terang','Kertasnya lebih besar','Garis tepinya hitam'],balas:'Perhatikan bagian mana yang dibuat gelap dan dari mana cahayanya datang.',tujuan:['membuat sketsa dari bentuk dasar','menerapkan 4 teknik arsir','menentukan bagian terang dan bayangan'],
+materi:[['Sketsa','Sketsa adalah gambar rancangan awal. Fungsinya mengatur letak dan proporsi sebelum detail. Siapkan kertas, pensil HB dan 2B-6B, penghapus, peraut, dan pensil warna.'],['Langkah sketsa','Amati objek. Buat garis bantu tipis. Susun bentuk dasar (lingkaran, oval, garis batang). Kembangkan daun dan bunga, tambahkan ranting, lalu rapikan.'],['Arsiran','Arsiran adalah kumpulan garis atau titik untuk memberi gelap terang, tekstur, dan kesan bervolume. Ada arsir searah, silang, melengkung, dan titik (pointilis).'],['Cahaya dan bayangan','Tentukan satu arah cahaya. Sisi yang menghadap cahaya dibuat terang, sisi yang membelakangi dibuat gelap. Buat gradasi dengan menambah tekanan pensil sedikit demi sedikit.']],gambar:()=>['Searah','Silang','Melengkung','Pointilis'].map(n=>`<figure>${arsir(n)}<figcaption>${n}</figcaption></figure>`).join(''),
+latih:'Buat 5 kotak berderet, arsir dari paling terang sampai paling gelap.',rangkum:'Garis bantu tipis dulu, detail kemudian. Satu arah cahaya membuat bayangan konsisten.'},
+{j:'Menggambar Utuh, Mewarnai, dan Asesmen',tanya:'Mengapa daun hijau pada lukisan tidak diwarnai dengan satu hijau saja?',op:['Agar boros warna','Agar tampak ada cahaya dan bentuk','Karena daun selalu kuning'],balas:'Lihat daun asli di dekat jendela: hijaunya berbeda-beda. Kita akan meniru itu.',tujuan:['menyusun komposisi satu objek tumbuhan','mewarnai bertahap dengan gradasi','mengevaluasi dan mengapresiasi karya'],
+materi:[['Objek dan komposisi','Pilih satu tumbuhan. Tentukan bagian utama (misalnya bunga) dan pendukung (daun, pot). Letakkan objek utama cukup besar, tidak menempel tepi, dan seimbang.'],['Berkarya','Amati, buat sketsa, kembangkan bentuk, tambahkan tekstur, tentukan cahaya, arsir, lalu warnai.'],['Mewarnai','Mulai dari warna muda dan tekanan ringan, lalu tambahkan warna lebih tua di daerah bayangan. Campur halus di perbatasan agar menjadi gradasi.'],['Evaluasi dan apresiasi','Periksa proporsi, komposisi, gelap terang, dan kerapian. Saat mengapresiasi, sebutkan satu kelebihan dan satu saran dengan santun.']],gambar:()=>Object.entries(objek).map(([n,f])=>`<figure>${f()}<figcaption>${n}</figcaption></figure>`).join(''),
+latih:'Gambar kotak bingkai kecil, coba dua susunan komposisi, lalu pilih yang paling seimbang.',rangkum:'Komposisi seimbang, pewarnaan bertahap, lalu evaluasi dengan jujur.'}];
+/* Soal: tanya|benar|salah|salah|salah|alasan */
+const soal=[
+`Proporsi berarti|perbandingan ukuran antarbagian|campuran warna|jenis kertas|arah garis|Proporsi membandingkan ukuran.
+Bunga digambar lebih besar daripada seluruh pohon mangga. Masalahnya pada|proporsi|tekstur|warna|bahan|Ukurannya tidak sebanding dengan pohon.
+Daun pepaya berbentuk|menjari|memanjang|bulat utuh|jarum|Helaiannya terbagi seperti jari.
+Daun padi paling tepat digambar dengan bentuk|memanjang dan ramping|bulat|menjari|segitiga lebar|Padi berdaun pita.
+Ciri batang basah|lunak dan berair|keras berkulit kasar|selalu berduri|berwarna cokelat tua|Contohnya bayam.
+Garis pendek tidak rata paling cocok untuk|kulit batang berkayu|kelopak halus|tetes air|langit|Meniru permukaan kasar.
+Gambar kulit kayu tampak kasar tetapi kertasnya licin. Itu tekstur|semu|nyata|cair|lunak|Hanya terlihat, tidak terasa.
+Cara membandingkan tinggi batang dan bunga|mengukur dengan pensil sebagai patokan|menebak|mewarnai dulu|menebalkan garis|Patokan membuat ukuran konsisten.
+Urat daun sebaiknya digambar|tipis bercabang dari tulang tengah|tebal melingkar|acak tanpa arah|di luar daun|Urat bercabang dari tulang tengah.
+Dua daun sama warna paling mudah dibedakan melalui|bentuk, tepi, dan urat|merek pensil|ukuran meja|waktu menggambar|Itu ciri visualnya.`,
+`Fungsi utama sketsa|merancang letak dan proporsi|menebalkan warna|menghias bingkai|mengganti pewarnaan|Sketsa adalah rancangan awal.
+Garis bantu dibuat|tipis|sangat tebal|dengan spidol|setelah diwarnai|Agar mudah dihapus.
+Langkah pertama sebelum sketsa|mengamati objek|memberi bayangan|mewarnai|menebalkan tepi|Pengamatan menentukan bentuk.
+Dua kumpulan garis yang berpotongan disebut arsir|silang|searah|melengkung|titik|Garisnya saling menyilang.
+Pointilis dibuat dengan|susunan titik|garis lurus panjang|sapuan air|potongan kertas|Kerapatan titik memberi gelap.
+Cahaya datang dari kiri. Bagian paling gelap umumnya|sisi kanan|sisi kiri|seluruh daun|tidak ada|Sisi itu membelakangi cahaya.
+Agar titik tampak lebih gelap, titik dibuat|lebih rapat|lebih jarang|dihapus|diberi jarak lebar|Rapat berarti gelap.
+Batang bulat tampak bervolume jika|diberi gradasi terang ke gelap|diwarnai rata|tepinya saja|dibuat lurus|Gradasi membentuk volume.
+Arsir yang mengikuti lengkung kelopak adalah|melengkung|silang tegak|kotak|zigzag acak|Mengikuti bentuk permukaan.
+Gambar punya bayangan ke segala arah. Perbaikannya|tentukan satu sumber cahaya|tambah garis tepi|hapus daun|ganti kertas|Bayangan harus konsisten.`,
+`Objek utama sebaiknya|cukup besar dan jelas|sangat kecil di sudut|terpotong tepi|tertutup objek lain|Menjadi pusat perhatian.
+Komposisi adalah|penataan objek dalam bidang gambar|jenis pensil|campuran air|tebal kertas|Komposisi mengatur susunan.
+Pewarnaan bertahap dimulai dari|warna muda|warna paling gelap|hitam|garis spidol|Muda mudah ditambah tua.
+Gradasi adalah|perubahan warna secara bertahap|warna tunggal rata|garis putus|pola kotak|Peralihannya halus.
+Bayangan daun hijau dapat dibuat dengan|hijau lebih tua|putih|kuning muda|tanpa warna|Tua memberi kesan teduh.
+Urutan yang tepat|amati, sketsa, detail, warnai|warnai, amati, sketsa, detail|detail, warnai, amati, sketsa|sketsa, warnai, amati, detail|Dari pengamatan ke penyelesaian.
+Komentar apresiasi yang baik|teksturnya jelas, bayangan bisa dipertegas|jelek sekali|biasa saja|gambarku lebih bagus|Santun dan memberi saran.
+Daun tampak datar meski sudah diwarnai. Tambahkan|gelap terang|bingkai|nama lebih besar|garis tepi merah|Gelap terang memberi volume.
+Yang termasuk bagian pendukung pada gambar bunga sebagai objek utama|pot dan daun kecil|bunga utama|pusat perhatian|judul nilai|Pendukung melengkapi objek utama.
+Saat evaluasi, hal yang diperiksa|proporsi, komposisi, dan kerapian|harga pensil|kecepatan teman|warna meja|Itu kualitas karya.`,
+`Batang pohon digambar setipis benang sementara tajuknya sangat besar. Yang perlu diperbaiki|proporsi|judul|pewarna|penghapus|Batang harus sebanding dengan tajuk.
+Tumbuhan bertajuk lebar, berkayu, berbuah lonjong paling mirip|pohon mangga|kaktus|padi|bayam|Itu ciri mangga.
+Permukaan daun yang tampak garis bercabang bertekstur|berurat|berbulu|licin tanpa pola|bersisik logam|Urat membentuk pola.
+Sebelum detail, kelopak dan daun disederhanakan menjadi|bentuk dasar|bayangan akhir|bingkai|tanda tangan|Memudahkan proporsi.
+Untuk bayangan paling pekat, arsir|silang yang rapat|satu garis tipis|titik sangat jarang|dibiarkan putih|Lapisan rapat lebih gelap.
+Cahaya dari atas. Bayangan jatuh ke arah|bawah|atas|sumber cahaya|segala arah|Berlawanan dengan cahaya.
+Bagian terang daun dapat diberi|hijau muda|hitam pekat|cokelat tua|ungu gelap|Muda menunjukkan terkena cahaya.
+Agar gradasi pensil halus, tekanan diubah|sedikit demi sedikit|mendadak|selalu kuat|tidak pernah|Peralihan bertahap.
+Kaktus berbeda dari bunga sepatu terutama karena|batang tebal berduri|sama-sama hidup|dapat digambar|memakai kertas|Itu karakter khas.
+Temanmu memakai warna tidak sama dengan aslinya. Sikapmu|tanyakan gagasannya dan beri saran santun|mengejek|merobek|mengabaikan selamanya|Seni menghargai pilihan.`
+].map(t=>t.split('\n').map(b=>b.split('|')));
+const judul=i=>i<3?'Topik '+(i+1)+': '+topik[i].j:'Asesmen Bab 8';
+/* Halaman */
+function tampil(html){$('#m').innerHTML=html;scrollTo(0,0);$('#hd').innerHTML=`<img src="assets/logo.png" alt="Logo S.R.L Course"><b>S.R.L Course • Seni Rupa 5</b>`+(nama?'<button onclick="beranda()">Beranda</button><button onclick="sessionStorage.clear();location.reload()">Keluar</button>':'')}
+const k=(j,x)=>`<section class="k"><h3>${j}</h3>${x}</section>`;
+function login(){tampil(`<section class="k" style="text-align:center">${L.login()}<h1>MENGGAMBAR OBJEK TUMBUHAN</h1><p>Buku Digital Interaktif Seni Rupa Kelas 5 SD</p><input id="n" placeholder="Nama Pengguna" maxlength="30"> <button onclick="masuk()">MULAI BELAJAR</button><p id="e"></p></section>`)}
+function masuk(){const v=$('#n').value.trim().replace(/[<>&"]/g,'');if(!v)return $('#e').textContent='Nama wajib diisi.';nama=sessionStorage.nama=v;beranda()}
+function beranda(){const n=Object.keys(nilai).length;tampil(`<section class="k"><h2>Halo, ${nama}!</h2><h1>BAB 8: Menggambar Objek Tumbuhan</h1><p>Amati, buat sketsa, arsir, dan warnai tumbuhan di sekitarmu.</p>${objek['Bunga matahari']()}Progress: ${n}/4 kuis<progress max="4" value="${n}"></progress><button onclick="buka(0)">Mulai Belajar</button></section><div class="grid">${topik.map((t,i)=>k('Topik '+(i+1),`<p>${t.j}<br><small>3 JP ${nilai[i]!=null?'• Nilai '+nilai[i]:''}</small></p><button onclick="buka(${i})">Buka</button>`)).join('')}</div>`)}
+function buka(i){const t=topik[i];tampil(`<h2>${judul(i)}</h2>`+
+k('1. Pengetahuan Awal',(i==1?arsir('Searah'):daun(i?'Oval':'Menjari'))+`<p>${t.tanya}</p>${t.op.map(o=>`<button class="p" onclick="$('#b').textContent='${t.balas}'">${o}</button>`).join('')}<p id="b"></p>`)+
+k('2. Tujuan Pembelajaran','Siswa dapat:<ul>'+t.tujuan.map(x=>`<li>${x}</li>`).join('')+'</ul>')+
+k('3. Ayo Mengamati',objek[i?'Bunga sepatu':'Hias berdaun lebar']()+'<p>Apa yang kamu lihat? Bagaimana bentuk daun, batang, dan susunan bunganya? Bagian mana paling menarik, dan bagaimana cara menggambarnya?</p><input placeholder="Tulis pengamatanmu" style="width:100%">')+
+k('4. Materi Inti',t.materi.map(([a,b])=>`<h4>${a}</h4><p>${b}</p>`).join('')+`<div class="grid">${t.gambar()}</div>`)+
+k('5. Eksplorasi Interaktif','<div id="a"></div>')+k('6. Ayo Berlatih',t.latih)+k('7. Rangkuman',t.rangkum)+
+k('8. Kuis',`<button onclick="kuis(${i})">Mulai 10 Soal</button>${nilai[i]!=null?' Nilai terakhir: '+nilai[i]:''}`)+
+(i==2?k('Asesmen Bab 8',`<button onclick="kuis(3)">Mulai Asesmen</button>${nilai[3]!=null?' Nilai terakhir: '+nilai[3]:''}`):'')+
+(i?`<button onclick="buka(${i-1})">Materi sebelumnya</button>`:'')+(i<2?`<button onclick="buka(${i+1})">Materi berikutnya</button>`:''));[akt1,akt2,akt3][i]()}
+/* Aktivitas */
+const tombol=(a,f)=>a.map(x=>`<button onclick="${f}('${x}')">${x}</button>`).join('');
+const pilihan=(q,a)=>`<p>${q}</p><select onchange="this.nextElementSibling.textContent=this.value=='1'?' Tepat!':' Amati lagi.'"><option value="">Pilih</option>${a.map((x,j)=>`<option value="${j?0+'" data-x="':1}">${x}</option>`).sort(()=>Math.random()-.5).join('')}</select><b></b>`;
+let z=1;
+function akt1(){$('#a').innerHTML=`<h4>Laboratorium Daun (pilih dua untuk dibandingkan)</h4><div class="grid">${[0,1].map(j=>`<div><select onchange="lab(${j},this.value)">${Object.keys(bentuk).map((n,x)=>`<option ${x==j?'selected':''}>${n}</option>`).join('')}</select><div id="l${j}" style="overflow:auto"></div></div>`).join('')}</div><button onclick="z=z>1?1:1.7;document.querySelectorAll('[id^=l] svg').forEach(s=>s.style.transform='scale('+z+')')">Perbesar / kecilkan</button><h4>Detektif Bagian Tumbuhan</h4>${L.detektif()}${pilihan('Huruf A adalah',['Bunga','Daun','Batang'])}${pilihan('Huruf B adalah',['Daun','Bunga','Batang'])}${pilihan('Huruf C adalah',['Batang','Daun','Bunga'])}<h4>Tebak Tekstur</h4>${[['Daun keladi yang licin','Halus'],['Kulit batang mangga','Kasar'],['Daun jambu bergaris-garis cabang','Berurat'],['Batang tomat berambut kecil','Berbulu'],['Kuncup mawar bertumpuk','Berlapis']].map(([q,b])=>pilihan(q,[b,...['Halus','Kasar','Berurat','Berbulu','Berlapis'].filter(x=>x!=b)])).join('')}<h4>Latihan Proporsi</h4><p>Objek asli: bunga matahari dengan kepala bunga lebih kecil daripada tinggi batang.</p><div class="grid"><figure>${L.prop(1)}A</figure><figure>${L.prop(1.9)}B</figure></div>${pilihan('Yang proporsinya sesuai',['Gambar A','Gambar B'])}`;lab(0,'Oval');lab(1,'Bulat')}
+function lab(j,n){$('#l'+j).innerHTML=daun(n)+`<small>${{Oval:'Ujung meruncing, tepi rata',Bulat:'Ujung tumpul, tepi rata',Memanjang:'Ujung runcing, tepi rata',Menjari:'Banyak ujung, tepi bertoreh dalam'}[n]}; urat bercabang dari tulang tengah (ilustrasi disederhanakan).</small>`}
+function urut(id,a){let p=0;const el=$('#'+id);el.innerHTML='<p>Klik langkah sesuai urutan.</p>'+acak(a).map(x=>`<button>${x}</button>`).join('')+'<p></p>';el.querySelectorAll('button').forEach(b=>b.onclick=()=>{const o=el.lastChild;if(b.textContent==a[p]){b.disabled=true;p++;o.textContent=p==a.length?'Hebat, urutanmu benar!':'Benar, lanjutkan.'}else o.textContent='Belum tepat, coba langkah lain.'})}
+function akt2(){$('#a').innerHTML=`<h4>Laboratorium Garis</h4>${tombol(['Tipis','Tebal','Lengkung','Putus-putus','Garis bantu'],'garis')}<div id="g"></div><h4>Simulasi Arsir</h4>${tombol(['Searah','Silang','Melengkung','Pointilis'],'ganti')}<div id="r">${arsir('Searah')}</div><h4>Laboratorium Gelap Terang</h4><p>Cahaya datang dari kiri.</p><input type="range" value="50" oninput="$('#sh').setAttribute('stop-opacity',this.value/100)">${svg(`<linearGradient id="gt"><stop stop-color="#000" stop-opacity="0"/><stop id="sh" offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient><circle cx="25" cy="30" r="15" fill="#ffc93c"/><path d="${bentuk.Oval}" fill="#8fce5e"/><path d="${bentuk.Oval}" fill="url(#gt)"/>`)}<p>Sisi dekat cahaya terang, sisi jauh gelap. Makin besar perbedaannya, makin terasa volumenya.</p><h4>Urutan Sketsa</h4><div id="u"></div>`;urut('u',['Amati objek','Buat garis bantu','Susun bentuk dasar','Kembangkan bentuk','Beri arsiran'])}
+function ganti(t){$('#r').innerHTML=arsir(t)}
+function garis(t){$('#g').innerHTML=svg(`<path d="${t=='Lengkung'?'M20 60Q100 -20 180 60':'M20 40H180'}" fill="none" stroke="${t=='Garis bantu'?'#aaa':'#24304f'}" stroke-width="${t=='Tebal'?9:t=='Tipis'||t=='Garis bantu'?1:3}" ${t=='Putus-putus'?'stroke-dasharray="12 8"':''}/>`,'0 0 200 80')+({Tipis:'Untuk awal sketsa.',Tebal:'Untuk mempertegas bagian depan.',Lengkung:'Untuk daun dan kelopak.','Putus-putus':'Untuk menandai bagian tersembunyi.','Garis bantu':'Pilihan terbaik untuk memulai sketsa: tipis dan mudah dihapus.'}[t])}
+function akt3(){$('#a').innerHTML=`<h4>Pilih Objek / Inspirasi</h4>${tombol(Object.keys(objek),'pilih')}<div id="o">${objek['Bunga matahari']()}</div><h4>Susun Tahapan</h4><div id="u"></div><h4>Laboratorium Pewarnaan</h4>Daun <input type="color" value="#4f9d4f" oninput="document.querySelectorAll('.wd').forEach(e=>e.setAttribute('fill',this.value))"> Bunga <input type="color" value="#ef476f" oninput="document.querySelectorAll('.wb ellipse').forEach(e=>e.setAttribute('fill',this.value))">${svg('<path class="wd" fill="#4f9d4f" d="M100 180Q30 175 25 120Q90 110 100 180Q110 110 175 120Q170 175 100 180"/><g class="wb">'+bunga('#ef476f',8)+'</g>')}
+<h4>Studio Menggambar Tumbuhan</h4><input type="color" id="w" value="#2f7d4f"> <select id="al"><option>Kuas</option><option>Pensil</option><option>Penghapus</option></select> Ukuran <input type="range" id="uk" min="1" max="50" value="8"><canvas id="c" width="900" height="600"></canvas><button onclick="undo()">Undo</button><button onclick="hapus(this)">Hapus Semua</button><button onclick="simpan()">Simpan PNG</button>
+<h4>Proyek: Menggambar Tumbuhan di Sekitarku</h4>${['Amati tumbuhan di lingkungan sekitar','Pilih satu tumbuhan menarik','Amati daun, bunga, dan batang','Perhatikan perbandingan ukuran','Buat sketsa','Tambahkan detail dan tekstur','Tentukan arah cahaya','Arsir gelap terang','Beri warna','Selesaikan dan evaluasi'].map(x=>`<label style="display:block"><input type="checkbox" style="min-height:0"> ${x}</label>`).join('')}`;urut('u',['Amati tumbuhan','Atur komposisi','Buat sketsa','Tambah detail','Arsir gelap terang','Warnai']);studio()}
+function pilih(n){$('#o').innerHTML=objek[n]()}
+let riwayat=[],cx;
+function studio(){const c=$('#c');cx=c.getContext('2d');riwayat=[];let on=false;const xy=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left-3)*900/(r.width-6),(e.clientY-r.top-3)*600/(r.height-6)]};
+c.onpointerdown=e=>{on=true;c.setPointerCapture(e.pointerId);riwayat.push(cx.getImageData(0,0,900,600));if(riwayat.length>20)riwayat.shift();const a=$('#al').value;cx.globalCompositeOperation=a=='Penghapus'?'destination-out':'source-over';cx.globalAlpha=a=='Pensil'?.6:1;cx.strokeStyle=$('#w').value;cx.lineWidth=a=='Pensil'?$('#uk').value/3:+$('#uk').value;cx.lineCap=cx.lineJoin='round';cx.beginPath();cx.moveTo(...xy(e));cx.lineTo(...xy(e));cx.stroke()};
+c.onpointermove=e=>{if(!on)return;const p=xy(e);cx.lineTo(...p);cx.stroke();cx.beginPath();cx.moveTo(...p)};c.onpointerup=c.onpointercancel=()=>on=false}
+function undo(){const d=riwayat.pop();if(d)cx.putImageData(d,0,0)}
+function hapus(b){if(b.dataset.y){riwayat.push(cx.getImageData(0,0,900,600));cx.clearRect(0,0,900,600);delete b.dataset.y;b.textContent='Hapus Semua'}else{b.dataset.y=1;b.textContent='Klik lagi untuk yakin';setTimeout(()=>{delete b.dataset.y;b.textContent='Hapus Semua'},3000)}}
+function simpan(){const o=document.createElement('canvas');o.width=900;o.height=600;const g=o.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,900,600);g.drawImage($('#c'),0,0);const a=document.createElement('a');a.download='tumbuhanku.png';a.href=o.toDataURL();a.click()}
+/* Kuis */
+let q;
+function kuis(i){q={i,n:0,b:0,salah:[]};layar()}
+function layar(){const [t,benar,...r]=soal[q.i][q.n],op=acak([benar,...r.slice(0,3)]);const g=q.i==0&&q.n==2?daun('Menjari'):q.i==1&&q.n==3?arsir('Silang'):'';tampil(k(judul(q.i)+' • Soal '+(q.n+1)+'/10',g+`<p><b>${t}</b></p>${op.map((o,j)=>`<button class="p">${'ABCD'[j]}. ${o}</button>`).join('')}<p id="f"></p><button id="l" disabled>Berikutnya</button>`));
+const bs=document.querySelectorAll('.p');bs.forEach((b,j)=>b.onclick=()=>{const ok=op[j]==benar;bs.forEach((x,y)=>{x.disabled=true;if(op[y]==benar)x.classList.add('ok')});if(ok)q.b++;else{b.classList.add('no');q.salah.push(`<li>${t}<br>Jawaban: <b>${benar}</b>. ${r[3]}</li>`)}$('#f').textContent=(ok?'Benar! ':'Salah. ')+r[3];$('#l').disabled=false});
+$('#l').onclick=()=>++q.n<10?layar():hasil()}
+function hasil(){const v=q.b*10,i=q.i;nilai[i]=v;sessionStorage.nilai=JSON.stringify(nilai);tampil(k(i<3?'Hasil Kuis':'Hasil Asesmen Bab 8',`<p>Nama: <b>${nama}</b><br>${judul(i)}<br>Benar: ${q.b} • Salah: ${10-q.b}</p><h1>Nilai: ${v}</h1><p>${v>=80?'Luar biasa, matamu jeli!':v>=60?'Bagus, sedikit lagi!':'Tetap semangat, baca lagi materinya.'}</p><ul>${q.salah.join('')}</ul><button onclick="kuis(${i})">Ulangi kuis</button><button onclick="buka(${Math.min(i,2)})">Kembali ke materi</button>${i<2?`<button onclick="buka(${i+1})">Topik berikutnya</button>`:i==2?'<button onclick="kuis(3)">Lanjut ke asesmen</button>':''}`))}
+nama?beranda():login();
+</script></body></html>
